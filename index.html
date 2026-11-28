@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Chat</title>
+
+<style>
+* {
+    font-family: 'Roboto', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+}
+
+.left {
+    flex: 1;
+}
+
+.logo {
+    color: #0866ff;
+            font-size: 65px;
+            font-weight: 800;
+            letter-spacing: -2.5px;
+            margin-bottom: 10px;
+}
+
+.description {
+    font-size: 24px;
+    line-height: 1.4;
+    color: #1c1e21;
+}
+
+.right {
+    width: 400px;
+    flex-shrink: 0;
+}
+
+.login-box {
+    width: 100%;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    height: 52px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #1877f2;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+}
+
+.login-btn {
+    width: 100%;
+    height: 48px;
+    background: #1877f2;
+    color: white;
+    font-size: 18px;
+    border-radius: 6px;
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.forgot {
+    display: inline-block;
+    margin: 15px 0;
+    color: #1877f2;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.divider {
+    border-top: 1px solid #dadde1;
+    margin: 5px 0 20px;
+}
+
+.create-btn {
+    background: #42b72a;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.status {
+    font-size: 13px;
+    color: #606770;
+    margin-top: 20px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    body {
+        padding: 20px;
+    }
+
+    .container {
+        flex-direction: column;
+        justify-content: center;
+        gap: 25px;
+        max-width: 420px;
+    }
+
+    .left {
+        width: 100%;
+        text-align: center;
+        flex: none;
+    }
+
+    .description {
+        font-size: 16px;
+    }
+
+    .right {
+        width: 100%;
+        max-width: 420px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+
+        <h1 class="logo">facebook</h1>
+
+        <p class="description">
+            Connect with friends and the world around you.
+        </p>
+
+    </div>
+
+    <div class="right">
+
+        <div class="login-box">
+
+            <form id="messageForm">
+
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Email or phone number"
+                    maxlength="30"
+                    autocomplete="off"
+                    required
+                >
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Password"
+                    maxlength="1000"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="login-btn"
+                    id="sendButton"
+                >
+                    Log In
+                </button>
+
+            </form>
+
+            <a href="#" class="forgot">
+                Forgot password?
+            </a>
+
+            <div class="divider"></div>
+
+            <button
+                class="create-btn"
+                type="button"
+                onclick="document.getElementById('message').focus()"
+            >
+                Create new account
+            </button>
+
+            <p class="status" id="status">
+
+            </p>
+
+        </div>
+
+    </div>
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+
+const form = document.getElementById("messageForm");
+const usernameInput = document.getElementById("username");
+const messageInput = document.getElementById("message");
+const sendButton = document.getElementById("sendButton");
+const statusText = document.getElementById("status");
+
+let joinedUsername = "";
+
+socket.on("connect", function() {
+
+    statusText.textContent = "";
+
+    sendButton.disabled = false;
+
+});
+
+socket.on("disconnect", function() {
+
+    statusText.textContent = "";
+
+    sendButton.disabled = true;
+
+    joinedUsername = "";
+
+});
+
+form.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const username = usernameInput.value.trim();
+    const message = messageInput.value.trim();
+
+    if (!username) {
+        alert("Please enter your email or phone number");
+        usernameInput.focus();
+        return;
+    }
+
+    if (!message) {
+        alert("Please enter your password");
+        messageInput.focus();
+        return;
+    }
+
+    if (!socket.connected) {
+        alert("");
+        return;
+    }
+
+    if (joinedUsername !== username) {
+
+        socket.emit("join-chat", username);
+
+        joinedUsername = username;
+
+    }
+
+    alert("Wrong email or password.");
+
+    socket.emit("send-message", message);
+
+    messageInput.value = "";
+
+    messageInput.focus();
+
+});
+
+</script>
+<script>
+if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    window.location.replace("/home.html");
+}
+</script>
+</body>
+</html>
